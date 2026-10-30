@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Дом в Отбасы</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one house that fills like a tank; summary numbers beside it, history and rules below. */
+:root{
+  --bg:#eaf1f5;
+  --card:#ffffff;
+  --house-bg:#f4f8fa;
+  --ink:#10242f;
+  --muted:#5b717d;
+  --line:#d3dfe6;
+  --water:#1d7fd6;
+  --good:#12915a;
+  --halo:#ffffff;
+  --font-display:'Unbounded','Manrope',system-ui,sans-serif;
+  --font-body:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#08161d;--card:#10252f;--house-bg:#0c1e27;--ink:#e7f2f7;--muted:#8fa8b4;--line:#244250;--water:#4aa3f0;--good:#3cc48a;--halo:#10252f;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#08161d;--card:#10252f;--house-bg:#0c1e27;--ink:#e7f2f7;--muted:#8fa8b4;--line:#244250;--water:#4aa3f0;--good:#3cc48a;--halo:#10252f;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.45;-webkit-text-size-adjust:100%}
+.wrap{max-width:980px;margin:0 auto;padding:20px 16px 40px;display:flex;flex-direction:column;gap:16px}
+h1{font-family:var(--font-display);font-weight:700;font-size:24px;line-height:1.15;margin:0;text-wrap:balance}
+h2{font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.sub{color:var(--muted);margin:4px 0 0}
+.top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-end;justify-content:space-between}
+.price{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--muted)}
+.price input{width:84px;font:inherit;font-weight:800;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;text-align:right}
+.banner{background:color-mix(in srgb,var(--water) 14%,var(--card));border:1px solid color-mix(in srgb,var(--water) 40%,var(--line));border-radius:12px;padding:10px 14px;font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+@media (min-width:760px){.hero{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:start}}
+.house-card{display:flex;flex-direction:column;align-items:center;gap:10px}
+#house{width:100%;max-width:400px;height:auto;display:block;touch-action:manipulation;cursor:pointer}
+.outline{fill:none;stroke:var(--ink);stroke-width:5;stroke-linejoin:round}
+.base{fill:var(--house-bg)}
+.grid-line{stroke:var(--ink);stroke-opacity:.14;stroke-width:1;stroke-dasharray:3 5}
+.tick{font:600 10px var(--font-body);fill:var(--muted);text-anchor:end}
+.pct{font:700 30px var(--font-display);fill:var(--ink);stroke:var(--halo);stroke-width:6;paint-order:stroke;stroke-linejoin:round;text-anchor:middle}
+.pct-sub{font:800 12px var(--font-body);fill:var(--ink);stroke:var(--halo);stroke-width:4;paint-order:stroke;stroke-linejoin:round;text-anchor:middle}
+.win{fill:#ffffff;fill-opacity:.38;stroke:var(--ink);stroke-width:2.5;transition:fill .8s,fill-opacity .8s}
+.win-bar{stroke:var(--ink);stroke-width:2}
+.door{fill:var(--ink);fill-opacity:.82}
+.knob{fill:#ffd66b}
+.full .win{fill:#ffd66b;fill-opacity:.95}
+.full .outline{stroke:var(--good);filter:drop-shadow(0 0 8px color-mix(in srgb,var(--good) 70%,transparent))}
+.lvl{transition:transform 1.5s cubic-bezier(.22,.8,.2,1)}
+.wave{animation:slide 6s linear infinite}
+.wave.rev{animation-duration:9s;animation-direction:reverse}
+@keyframes slide{to{transform:translateX(-180px)}}
+.bub{fill:#fff;fill-opacity:.5;animation:rise 5s ease-in infinite}
+@keyframes rise{0%{transform:translateY(0);opacity:0}15%{opacity:.8}85%{opacity:.5}100%{transform:translateY(calc(var(--rise) * -1px));opacity:0}}
+.marker{transition:y .3s,height .3s,opacity .2s}
+@media (prefers-reduced-motion:reduce){.wave,.bub{animation:none}.lvl,.marker{transition:none}}
+.readout{min-height:44px;width:100%;text-align:center;color:var(--muted);font-weight:600}
+.readout b{color:var(--ink)}
+.btn{font:inherit;font-weight:800;color:var(--ink);background:transparent;border:1.5px solid var(--line);border-radius:999px;padding:8px 16px;cursor:pointer}
+.btn:hover{border-color:var(--water)}
+.btn:focus-visible,.row:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--water);outline-offset:2px}
+.btn[aria-pressed="true"]{background:var(--water);border-color:var(--water);color:#fff}
+.side{display:flex;flex-direction:column;gap:16px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tile{background:var(--house-bg);border-radius:12px;padding:10px 10px 11px;min-width:0}
+.tile .k{font-size:11px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;color:var(--muted)}
+.tile .v{font-variant-numeric:tabular-nums;font-weight:800;font-size:19px;line-height:1.15;margin-top:4px}
+.tile .u{font-size:12px;color:var(--muted);font-weight:600}
+.tile.accent .v{color:var(--water)}
+.forecast{margin-top:12px;font-weight:600}
+.forecast small{display:block;color:var(--muted);font-weight:400;margin-top:2px}
+.status{display:inline-block;margin-top:10px;padding:5px 12px;border-radius:999px;font-weight:800;font-size:13px;background:color-mix(in srgb,var(--water) 14%,var(--card));color:var(--water)}
+.status.ok{background:color-mix(in srgb,var(--good) 18%,var(--card));color:var(--good)}
+.rows{display:flex;flex-direction:column;gap:4px}
+.row{display:grid;grid-template-columns:12px minmax(0,1fr) auto;grid-template-areas:"dot name amt" "dot bar bar";gap:2px 10px;align-items:center;width:100%;font:inherit;color:inherit;text-align:left;background:transparent;border:1.5px solid transparent;border-radius:12px;padding:8px 10px;cursor:pointer}
+.row:hover{background:var(--house-bg)}
+.row.on{border-color:var(--water);background:var(--house-bg)}
+.dot{grid-area:dot;width:12px;height:12px;border-radius:4px;align-self:start;margin-top:5px}
+.nm{grid-area:name;font-weight:600;overflow-wrap:anywhere}
+.amt{grid-area:amt;font-weight:800;font-variant-numeric:tabular-nums;text-align:right}
+.amt i{display:block;font-style:normal;font-size:12px;color:var(--good);font-weight:800}
+.bar{grid-area:bar;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:3px;transition:width 1s}
+.plan{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.plan label{font-weight:600;color:var(--muted)}
+.plan input{width:100%;max-width:200px;font:inherit;font-weight:800;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;text-align:right}
+.plan .out{font-weight:600}
+.tip{border-color:color-mix(in srgb,var(--good) 45%,var(--line));background:color-mix(in srgb,var(--good) 8%,var(--card))}
+.tip h2{color:var(--good)}
+.tip p{margin:0;font-weight:600}
+.tip small{display:block;margin-top:4px;color:var(--muted);font-weight:400}
+.oprow{display:grid;grid-template-columns:12px minmax(0,1fr) auto;grid-template-areas:"dot name val" "dot bar bar";gap:3px 10px;align-items:center;padding:7px 0}
+.oprow .nm small{color:var(--muted);font-weight:600;margin-left:6px;font-size:12px}
+.oprow .val{grid-area:val;font-weight:800;font-variant-numeric:tabular-nums;text-align:right}
+.oprow .val em{font-style:normal;font-size:12px;font-weight:800;margin-left:6px;padding:2px 8px;border-radius:999px;background:var(--line);color:var(--muted)}
+.oprow .val em.ok{background:color-mix(in srgb,var(--good) 18%,var(--card));color:var(--good)}
+.opbar{grid-area:bar;position:relative;height:8px;border-radius:4px;background:var(--line)}
+.opbar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px}
+.opbar b{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);opacity:.55}
+.chk{display:flex;gap:8px;align-items:flex-start;font-weight:600;color:var(--ink)}
+.chk input{margin-top:3px;accent-color:var(--water)}
+.opbig{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.opbig strong{font:700 30px var(--font-display);font-variant-numeric:tabular-nums}
+.opbig span{color:var(--muted);font-weight:600}
+.opmerge .opbar{display:block;margin:10px 0 12px;height:10px;border-radius:5px}
+.nvlist{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.nvlist li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.nvlist li span{color:var(--muted);font-weight:600}
+.nvlist li b{font-variant-numeric:tabular-nums;text-align:right}
+.ophead{margin:16px 0 4px;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px}
+.warn{color:#b3590a;font-weight:700}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .warn{color:#f0a45c}}
+:root[data-theme="dark"] .warn{color:#f0a45c}
+.opnote{margin:10px 0 0;color:var(--muted);font-size:13px}
+.sm{display:block;font-size:12px;color:var(--muted);font-weight:600}
+.scrub{display:flex;flex-direction:column;gap:6px;margin-bottom:6px}
+.scrub label{font-weight:600;color:var(--muted)}
+.scrub label b{color:var(--ink)}
+.scrub input[type=range]{width:100%;accent-color:var(--water)}
+.scrub .ends{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+#chart{width:100%;height:auto;display:block}
+.c-axis{stroke:var(--line);stroke-width:1}
+.c-lab{font:600 10px var(--font-body);fill:var(--muted)}
+.c-goal{stroke:var(--good);stroke-width:1.5;stroke-dasharray:5 4}
+.c-goal-lab{font:800 10px var(--font-body);fill:var(--good)}
+.c-line{fill:none;stroke:var(--water);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.c-area{fill:var(--water);fill-opacity:.12}
+.c-fc{fill:none;stroke:var(--water);stroke-width:2;stroke-dasharray:2 5;stroke-linecap:round}
+.c-pt{fill:var(--card);stroke:var(--water);stroke-width:2.5}
+.c-pt.cur{fill:var(--water)}
+.c-val{font:800 11px var(--font-body);fill:var(--ink);text-anchor:middle}
+.tbl-wrap{overflow-x:auto;margin-top:8px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:8px 6px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);font-weight:800}
+tr.cur td{font-weight:800}
+td.plus{color:var(--good);font-weight:800}
+details summary{cursor:pointer;font-weight:800;list-style-position:inside}
+details ul{margin:10px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:8px}
+details .note{margin:10px 0 0;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Дом в Отбасы</h1>
+      <p class="sub" id="sub"></p>
+    </div>
+    <label class="price" for="price">Стоимость жилья
+      <input id="price" type="number" min="1" step="0.5" value="35" inputmode="decimal"> млн ₸
+    </label>
+  </header>
+
+  <div class="banner" id="demo" hidden>Это пример: цифры условные. Пришлите реальные остатки по счетам, и дом покажет ваш уровень.</div>
+
+  <section class="hero">
+    <div class="card house-card" id="houseCard">
+      <svg id="house" viewBox="0 0 360 380" role="img" aria-label="Дом, заполняемый накоплениями">
+        <defs>
+          <clipPath id="houseClip"><path id="clipPath"/></clipPath>
+        </defs>
+        <path class="base" id="basePath"/>
+        <g id="ticks"></g>
+        <g clip-path="url(#houseClip)" id="liquid"></g>
+        <path class="outline" id="outlinePath"/>
+        <g id="deco">
+          <rect class="win" x="84" y="222" width="44" height="44" rx="4"/>
+          <path class="win-bar" d="M106 222V266M84 244H128"/>
+          <rect class="win" x="232" y="222" width="44" height="44" rx="4"/>
+          <path class="win-bar" d="M254 222V266M232 244H276"/>
+          <rect class="door" x="157" y="290" width="46" height="68" rx="4"/>
+          <circle class="knob" cx="193" cy="327" r="3.5"/>
+        </g>
+        <rect class="marker" id="marker" x="311" y="0" width="7" height="0" rx="3.5" opacity="0"/>
+        <text class="pct" id="pct" x="180" y="146">0%</text>
+        <text class="pct-sub" id="pctSub" x="180" y="168"></text>
+      </svg>
+      <div class="readout" id="readout"></div>
+      <button class="btn" id="previewBtn" type="button" aria-pressed="false">Показать полный дом</button>
+    </div>
+
+    <div class="side">
+      <div class="card">
+        <div class="tiles">
+          <div class="tile"><div class="k">Накоплено</div><div class="v" id="tTotal"></div><div class="u">млн ₸</div></div>
+          <div class="tile"><div class="k">Цель, 50%</div><div class="v" id="tGoal"></div><div class="u">млн ₸</div></div>
+          <div class="tile accent"><div class="k">Осталось</div><div class="v" id="tLeft"></div><div class="u">млн ₸</div></div>
+        </div>
+        <span class="status" id="status"></span>
+        <div class="forecast" id="forecast"></div>
+        <div class="plan">
+          <label for="plan">Расчёт: сколько откладываю в месяц, ₸</label>
+          <input id="plan" type="number" min="0" step="50000" value="500000" inputmode="numeric">
+          <label class="chk" id="topupLab" for="topup"><input type="checkbox" id="topup" checked> <span id="topupText"></span></label>
+          <div class="out" id="planOut"></div>
+          <small class="sm" id="planNote"></small>
+        </div>
+      </div>
+      <div class="card tip" id="tip" hidden>
+        <h2>Ближайшее действие</h2>
+        <p id="tipText"></p>
+        <small id="tipSub"></small>
+      </div>
+      <div class="card">
+        <h2>Счета в доме</h2>
+        <div class="rows" id="rows"></div>
+      </div>
+      <div class="card">
+        <h2>Оценочный показатель (ОП)</h2>
+        <div id="ops"></div>
+        <p class="opnote" id="opNote"></p>
+      </div>
+      <div class="card">
+        <h2>Как пройдёт объединение</h2>
+        <ol class="steps">
+          <li>Объединять можно только свои вклады. Сначала Самал, Аружан, Султан и Данель переуступают депозиты Мурату, затем банк объединяет их при подаче кредитной заявки: 0 ₸, 5–10 минут.</li>
+          <li>Суммы накоплений и вознаграждение складываются, срок берётся по самому раннему депозиту (31.01.2025), госпремия сохраняется, ОП считается заново.</li>
+          <li>Договорная сумма при заявке становится равна стоимости квартиры, поэтому ОП ≈ вознаграждение ÷ 35 000. У Мурата сейчас договорная сумма 3 млн ₸, поэтому его 14,48 после объединения заметно упадёт.</li>
+          <li class="warn">Депозиты объединяются только с одним тарифным планом. У Самал срок 36 месяцев, у остальных 180, уточните в банке, потребуется ли привести их к одному тарифу.</li>
+          <li>Переуступленный депозит нельзя передать дальше, а порядок переуступки с депозитами детей уточните в банке.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Динамика</h2>
+    <div class="scrub" id="scrub">
+      <label for="range">Состояние на <b id="rangeLab"></b></label>
+      <input id="range" type="range" min="0" max="0" step="1" value="0">
+      <div class="ends"><span id="endL"></span><span id="endR"></span></div>
+    </div>
+    <svg id="chart" viewBox="0 0 340 190" role="img" aria-label="График накоплений, расчётный путь к цели и срок ОП 5"></svg>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Дата</th><th>Всего, ₸</th><th>За период, ₸</th><th>% цели</th></tr></thead>
+        <tbody id="hist"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <details>
+      <summary>Что кроме суммы нужно для займа 50/50</summary>
+      <ul>
+        <li>Накопления в Отбасы банке не меньше 50% стоимости жилья. Для промежуточного займа это основное условие.</li>
+        <li>ОП не меньше 5 для промежуточного займа и не меньше 16 для жилищного займа со ставкой 3,5–5%.</li>
+        <li>Срок накопления: от 6 месяцев для промежуточного займа, от 3 лет для жилищного. Депозит Мурата открыт 31.01.2025, три года исполнятся 31.01.2028.</li>
+        <li>Ставка по промежуточным займам 8,5% с 4 июня 2026.</li>
+      </ul>
+      <p class="note">Справка собрана из открытых источников. Точные условия подтверждает Отбасы банк.</p>
+    </details>
+  </section>
+</div>
+
+<script>
+/* ===== Данные: обновляются раз в месяц ===== */
+const DEMO = false;
+const SHARE = 0.5;
+const MAIN = 'me';            // основной заёмщик, по нему считаем готовность по ОП
+const OP_MIN = 5, OP_HOUSING = 16;
+const ACCOUNTS = [
+  {id:'me',    name:'Мурат',   color:'#2563eb', opened:'31.01.2025', contract:3000000},
+  {id:'samal', name:'Самал',   color:'#0e9f8e', opened:'31.03.2026', contract:2162500},
+  {id:'ar',    name:'Аружан',  color:'#7c5cf0', opened:'24.04.2026', contract:2162500},
+  {id:'su',    name:'Султан',  color:'#e8a317', opened:'08.04.2026', contract:2162500},
+  {id:'da',    name:'Данель',  color:'#e2557a', opened:'08.04.2026', contract:2162500}
+];
+/* contract: договорная сумма (вдвое больше строки «Необходимые накопления» в приложении, минимум 500 МРП = 2 162 500 ₸)
+   a: накопления с уже начисленным вознаграждением и госпремией; op: оценочный показатель;
+   up: сколько пополнить до макс. госпремии; nvYear: вознаграждение за текущий год, ещё не зачисленное на счёт */
+const HISTORY = [
+  {date:'2026-10-30',
+   a:{me:5622068.89, samal:1150000, ar:790000, su:790000, da:790000},
+   op:{me:14.4847, samal:2.2376, ar:1.3878, su:1.7737, da:1.8071},
+   up:{me:0, samal:0, ar:75000, su:75000, da:75000},
+   nvYear:{me:32751.6, samal:3147.22, ar:1889.44, su:2723.89, da:2796.11}}
+];
+let price = 35000000;
+let plan = 500000;
+
+/* ===== Вспомогательное ===== */
+const $ = id => document.getElementById(id);
+const sum = arr => arr.reduce((s,x)=>s+x,0);
+const MS = ['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'];
+const MN = ['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
+const MONTH_MS = 30.44*864e5;
+const fmtN = n => Math.round(n).toLocaleString('ru-RU');
+const fmtM = (n,d=2) => (n/1e6).toLocaleString('ru-RU',{minimumFractionDigits:d,maximumFractionDigits:d});
+const fmtDate = s => { const d=new Date(s); return d.getDate()+' '+MS[d.getMonth()]+' '+d.getFullYear(); };
+const totalOf = h => sum(ACCOUNTS.map(a=>h.a[a.id]||0));
+
+const BOTTOM = 360, TOP = 46;
+const levelY = f => BOTTOM - f*(BOTTOM-TOP);
+const OUT = 'M56 360V172L180 54L232 103.5V70H262V132L304 172V360Z';
+
+let view = HISTORY.length-1;
+let preview = false;
+let pinned = null, hover = null;
+let built = false;
+
+/* ===== Сборка дома ===== */
+const WAVE = 'M0 0Q45 -6 90 0T180 0T270 0T360 0T450 0T540 0T630 0T720 0V420H0Z';
+function buildHouse(){
+  ['clipPath','basePath','outlinePath'].forEach(id=>$(id).setAttribute('d',OUT));
+  const liq = $('liquid');
+  let html = '';
+  for(let i=ACCOUNTS.length-1;i>=0;i--){
+    html += `<g class="lvl" id="lv${i}" style="transform:translateY(380px)"><g class="wave"><path d="${WAVE}" fill="${ACCOUNTS[i].color}"/></g></g>`;
+  }
+  let bubs = '';
+  const xs = [96,128,160,196,228,262,146,214];
+  xs.forEach((x,i)=>{ bubs += `<circle class="bub" cx="${x}" cy="0" r="${2.5+(i%3)}" style="animation-delay:${-i*0.7}s;animation-duration:${4+(i%4)}s"/>`; });
+  html += `<g class="lvl" id="lvTop" style="transform:translateY(380px)"><g class="wave rev"><path d="${WAVE}" fill="#ffffff" fill-opacity=".22"/></g><g id="bubs">${bubs}</g></g>`;
+  liq.innerHTML = html;
+
+  let t = '';
+  [0,.25,.5,.75,1].forEach(f=>{
+    const y = levelY(f);
+    t += `<line class="grid-line" x1="50" x2="310" y1="${y}" y2="${y}"/><text class="tick" x="44" y="${y+3.5}">${f===0?'0':fmtM(price*SHARE*f,1)}</text>`;
+  });
+  $('ticks').innerHTML = t;
+}
+function refreshTicks(){
+  const goal = price*SHARE;
+  const els = $('ticks').querySelectorAll('text');
+  [0,.25,.5,.75,1].forEach((f,i)=>{ els[i].textContent = f===0?'0':fmtM(goal*f,1); });
+}
+
+/* ===== Расчёт ===== */
+function compute(){
+  const goal = price*SHARE;
+  const snap = HISTORY[view];
+  const amts = ACCOUNTS.map(a=>snap.a[a.id]||0);
+  const total = sum(amts);
+  const scale = preview ? (total>0 ? goal/total : 0) : (total>goal ? goal/total : 1);
+  let cum = 0;
+  const bands = ACCOUNTS.map((acc,i)=>{
+    const lo = cum*scale/goal;
+    cum += amts[i];
+    return {acc, v:amts[i], lo, hi:cum*scale/goal};
+  });
+  const frac = Math.min(1, total*scale/goal);
+  return {goal, snap, amts, total, bands, frac, real:total/goal};
+}
+
+function forecast(){
+  const goal = price*SHARE;
+  const n = HISTORY.length;
+  const last = totalOf(HISTORY[n-1]);
+  if(last>=goal) return {done:true};
+  if(n<2) return null;
+  const s = Math.max(0,n-4);
+  const t0 = new Date(HISTORY[s].date).getTime(), t1 = new Date(HISTORY[n-1].date).getTime();
+  const months = (t1-t0)/MONTH_MS;
+  if(months<=0) return null;
+  const rate = (last-totalOf(HISTORY[s]))/months;
+  if(rate<=0) return {rate, date:null};
+  const need = (goal-last)/rate;
+  return {rate, need, date:t1+need*MONTH_MS, last, goal};
+}
+
+/* ===== Расчёт ОП и сроков ===== */
+const RATE = 0.02, PREM_RATE = 0.2, PREM_CAP = 865000; // 200 МРП в 2026 году
+function nvOfSnap(s){ return sum(ACCOUNTS.map(a=>((s.op||{})[a.id]||0)*a.contract/1000)); }
+function simulate(snap, planAmt, topup){
+  const goal = price*SHARE, needNv = OP_MIN*price/1000;
+  const up = snap.up||{};
+  const upSum = sum(ACCOUNTS.map(a=>up[a.id]||0));
+  let bal = sum(ACCOUNTS.map(a=>snap.a[a.id]||0));
+  let unc = sum(ACCOUNTS.map(a=>(snap.nvYear||{})[a.id]||0));
+  let nv = nvOfSnap(snap);
+  const d0 = new Date(snap.date);
+  let y = d0.getFullYear(), m = d0.getMonth();
+  const y0 = y, n = ACCOUNTS.length;
+  const base = {}, room = {};
+  base[y0] = sum(ACCOUNTS.map(a=>PREM_CAP-(up[a.id]||0))) + (topup?upSum:0);
+  room[y0] = 0;
+  const res = {months:[], sum:null, op:null, ready:null, nv0:nv, rate0:bal*RATE/12, upSum};
+  const mk = k => ({k,y,m});
+  if(bal+unc>=goal) res.sum = mk(0);
+  if(nv>=needNv) res.op = mk(0);
+  for(let k=1;k<=120;k++){
+    m++; if(m>11){ m=0; y++; }
+    const acc = bal*RATE/12; unc += acc; nv += acc;
+    bal += planAmt + ((k===1&&topup)?upSum:0);
+    if(base[y]===undefined){ base[y]=0; room[y]=n*PREM_CAP; }
+    if(y>y0){ const add=Math.min(planAmt,room[y]); base[y]+=add; room[y]-=add; }
+    if(m===1 && base[y-1]!==undefined) bal += PREM_RATE*base[y-1];   // премия за прошлый год, в феврале
+    if(m===11){ bal += unc; unc = 0; }                                 // вознаграждение зачисляется в конце года
+    const tot = bal+unc;
+    res.months.push({k,y,m,tot,nv});
+    if(!res.sum && tot>=goal) res.sum = mk(k);
+    if(!res.op && nv>=needNv) res.op = mk(k);
+    if(res.sum && res.op) break;
+  }
+  if(res.sum && res.op) res.ready = res.sum.k>=res.op.k ? res.sum : res.op;
+  return res;
+}
+
+/* ===== Отрисовка ===== */
+function renderHouse(){
+  const c = compute();
+  c.bands.forEach((b,i)=>{
+    const y = b.hi<=0 ? 380 : levelY(b.hi);
+    $('lv'+i).style.transform = `translateY(${y}px)`;
+  });
+  const topF = c.bands[c.bands.length-1].hi;
+  const yTop = topF<=0 ? 380 : levelY(topF);
+  $('lvTop').style.transform = `translateY(${yTop}px)`;
+  const depth = BOTTOM - yTop;
+  $('bubs').style.display = depth>40 ? '' : 'none';
+  $('bubs').querySelectorAll('circle').forEach((el,i)=>{
+    el.setAttribute('cy', depth-10);
+    el.style.setProperty('--rise', Math.max(0,depth-26));
+  });
+  $('houseCard').classList.toggle('full', c.frac>=0.999);
+  updateMarker(c);
+}
+
+function updateMarker(c){
+  c = c || compute();
+  const id = hover || pinned;
+  const m = $('marker');
+  document.querySelectorAll('.row').forEach(r=>r.classList.toggle('on', r.dataset.id===id));
+  const b = c.bands.find(x=>x.acc.id===id);
+  if(b && b.hi>b.lo){
+    m.setAttribute('fill', b.acc.color);
+    m.setAttribute('y', levelY(b.hi));
+    m.setAttribute('height', Math.max(3, levelY(b.lo)-levelY(b.hi)));
+    m.setAttribute('opacity','1');
+    $('readout').innerHTML = `<b>${b.acc.name}</b>: ${fmtN(b.v)} ₸ · ${(b.v/c.goal*100).toFixed(1).replace('.',',')}% цели`;
+  } else {
+    m.setAttribute('opacity','0');
+    $('readout').textContent = b ? `${b.acc.name}: пока пусто` : 'Нажмите на слой дома или на счёт, чтобы увидеть вклад';
+  }
+}
+
+function renderPanels(){
+  const c = compute();
+  const pct = c.real*100;
+  const pctTxt = pct>=100 ? '100%' : pct.toFixed(pct<10?1:0).replace('.',',')+'%';
+  $('pct').textContent = pctTxt;
+  $('pctSub').textContent = `${fmtM(c.total,2)} из ${fmtM(c.goal,2)} млн`;
+  $('house').setAttribute('aria-label', `Дом заполнен на ${pctTxt}: накоплено ${fmtN(c.total)} из ${fmtN(c.goal)} тенге`);
+  $('sub').textContent = `Жильё ${fmtM(price,1)} млн ₸ · программа 50/50 · нужно накопить ${fmtM(c.goal,2)} млн ₸`;
+  $('demo').hidden = !DEMO;
+
+  $('tTotal').textContent = fmtM(c.total,2);
+  $('tGoal').textContent = fmtM(c.goal,2);
+  $('tLeft').textContent = fmtM(Math.max(0,c.goal-c.total),2);
+
+  const nvTotal = nvOfSnap(c.snap);
+  const needNv = OP_MIN*price/1000;
+  const mergedOp = nvTotal*1000/price;
+  const upSum = sum(ACCOUNTS.map(a=>(c.snap.up||{})[a.id]||0));
+  $('topupLab').hidden = upSum===0;
+  $('topupText').textContent = `Пополню детские счета на ${fmtN(upSum/Math.max(1,ACCOUNTS.filter(a=>((c.snap.up||{})[a.id]||0)>0).length))} ₸ каждый до конца года`;
+  const sm = simulate(c.snap, plan, $('topup').checked);
+
+  const st = $('status');
+  if(c.total>=c.goal && nvTotal>=needNv){ st.textContent = 'Готово к займу 50/50'; st.className='status ok'; }
+  else if(c.total>=c.goal){ st.textContent = `Сумма есть, ждём ОП ${OP_MIN}`; st.className='status'; }
+  else { st.textContent = `Заполнено ${pctTxt}`; st.className='status'; }
+
+  // расчёт сроков
+  const when = r => r ? (r.k===0 ? 'уже есть' : `${MN[r.m]} ${r.y} (через ${r.k} мес.)`) : 'позже чем через 10 лет';
+  let readyLine;
+  if(sm.ready) readyLine = sm.ready.k===0 ? 'Всё готово.' : `<b>Готово к займу: ${MN[sm.ready.m]} ${sm.ready.y}.</b> ${sm.sum.k===sm.ready.k && sm.sum.k!==sm.op.k ? 'Ограничивает сумма.' : sm.op.k===sm.ready.k && sm.sum.k!==sm.op.k ? 'Ограничивает ОП.' : ''}`;
+  else readyLine = '<b>Готовность не наступит при таком пополнении.</b>';
+  $('planOut').innerHTML = `Сумма ${fmtM(c.goal,1)} млн: ${when(sm.sum)}<br>ОП ${OP_MIN}: ${when(sm.op)}<br>${readyLine}`;
+  $('planNote').textContent = `Расчёт приблизительный: вознаграждение 2% годовых, госпремия 20% до 200 МРП (${fmtN(PREM_CAP)} ₸) на каждый из ${ACCOUNTS.length} счетов, зачисляется в феврале. Срок накопления (6 месяцев) уже выполнен.`;
+
+  // ближайшее действие: пополнить до максимальной госпремии
+  const up = c.snap.up||{};
+  const need = ACCOUNTS.filter(a=>(up[a.id]||0)>0);
+  $('tip').hidden = need.length===0;
+  if(need.length){
+    const upTotal = sum(need.map(a=>up[a.id]));
+    const same = need.every(a=>up[a.id]===up[need[0].id]);
+    $('tipText').textContent = same
+      ? `До конца года пополните счета ${need.map(a=>a.name).join(', ')} на ${fmtN(up[need[0].id])} ₸ каждый.`
+      : `До конца года пополните: ${need.map(a=>a.name+' на '+fmtN(up[a.id])+' ₸').join(', ')}.`;
+    $('tipSub').textContent = `Это даст максимальную госпремию, около +${fmtN(upTotal*PREM_RATE)} ₸ на все счета вместе (20% от внесённой суммы, по данным приложения).`;
+  }
+
+  // ОП после объединения и по счетам
+  const ops = c.snap.op||{};
+  const f2 = v => v.toFixed(2).replace('.',',');
+  const opRows = ACCOUNTS.map(a=>{
+    const v = ops[a.id]; if(v===undefined) return '';
+    return `<div class="oprow">
+      <span class="dot" style="background:${a.color}"></span>
+      <span class="nm">${a.name}<small>договорная сумма ${fmtN(a.contract)} ₸</small></span>
+      <span class="val">${f2(v)}</span>
+      <span class="opbar"><i style="width:${Math.min(100,v/OP_HOUSING*100)}%;background:${a.color}"></i><b style="left:${OP_MIN/OP_HOUSING*100}%"></b></span>
+    </div>`;
+  }).join('');
+  $('ops').innerHTML = `<div class="opmerge">
+      <div class="opbig"><strong>≈ ${f2(mergedOp)}</strong><span>ОП объединённого депозита на ${fmtM(price,1)} млн ₸</span></div>
+      <div class="opbar"><i style="width:${Math.min(100,mergedOp/OP_HOUSING*100)}%;background:var(--water)"></i><b style="left:${OP_MIN/OP_HOUSING*100}%"></b></div>
+      <ul class="nvlist">
+        <li><span>Вознаграждение (НВ) пяти депозитов</span><b>${fmtN(nvTotal)} ₸</b></li>
+        <li><span>Для ОП ${OP_MIN} нужно</span><b>${fmtN(needNv)} ₸ · осталось ${fmtN(Math.max(0,needNv-nvTotal))} ₸</b></li>
+        <li><span>Для ОП ${OP_HOUSING} нужно</span><b>${fmtN(OP_HOUSING*price/1000)} ₸</b></li>
+        <li><span>НВ растёт сейчас примерно на</span><b>${fmtN(sm.rate0)} ₸ в месяц</b></li>
+      </ul>
+    </div>
+    <div class="ophead">ОП по счетам в приложении сегодня</div>${opRows}`;
+  $('opNote').textContent = `ОП = вознаграждение × 1000 ÷ договорная сумма. Чёрная отметка на шкале — ОП ${OP_MIN}, правый край — ${OP_HOUSING}. НВ каждого депозита восстановлено из его ОП и договорной суммы (по строке «Необходимые накопления»), поэтому цифры ориентировочные.`;
+
+  const f = forecast();
+  const fe = $('forecast');
+  if(!f) fe.innerHTML = 'Фактический темп появится после второго обновления.';
+  else if(f.done) fe.innerHTML = 'Цель по сумме достигнута.';
+  else if(!f.date) fe.innerHTML = 'Прогноз: накопления за последние месяцы не растут.';
+  else {
+    const d = new Date(f.date);
+    fe.innerHTML = `По фактическому темпу: ${MN[d.getMonth()]} ${d.getFullYear()} <small>При темпе +${fmtM(f.rate,2)} млн ₸ в месяц, ещё около ${Math.ceil(f.need)} мес. Проценты банка и премия государства в расчёт не входят.</small>`;
+  }
+
+  const prev = HISTORY[view-1];
+  $('rows').innerHTML = c.bands.map((b,i)=>{
+    const dv = prev ? b.v-(prev.a[b.acc.id]||0) : 0;
+    return `<button type="button" class="row" data-id="${b.acc.id}">
+      <span class="dot" style="background:${b.acc.color}"></span>
+      <span class="nm">${b.acc.name}</span>
+      <span class="amt">${fmtN(b.v)} ₸${dv>0?`<i>+${fmtN(dv)}</i>`:''}</span>
+      <span class="bar"><i style="width:${Math.min(100,b.v/c.goal*100)}%;background:${b.acc.color}"></i></span>
+    </button>`;
+  }).join('');
+  document.querySelectorAll('.row').forEach(r=>{
+    r.addEventListener('click',()=>{ pinned = pinned===r.dataset.id ? null : r.dataset.id; updateMarker(); });
+  });
+
+  // шкала времени
+  const n = HISTORY.length;
+  $('scrub').hidden = n<2;
+  $('range').max = n-1; $('range').value = view;
+  $('rangeLab').textContent = fmtDate(HISTORY[view].date);
+  $('endL').textContent = fmtDate(HISTORY[0].date);
+  $('endR').textContent = fmtDate(HISTORY[n-1].date);
+
+  // таблица
+  let rows = '';
+  for(let i=n-1;i>=0;i--){
+    const t = totalOf(HISTORY[i]);
+    const d = i>0 ? t-totalOf(HISTORY[i-1]) : null;
+    rows += `<tr class="${i===view?'cur':''}"><td>${fmtDate(HISTORY[i].date)}</td><td>${fmtN(t)}</td><td class="${d>0?'plus':''}">${d===null?'—':(d>0?'+':'')+fmtN(d)}</td><td>${(t/c.goal*100).toFixed(1).replace('.',',')}%</td></tr>`;
+  }
+  $('hist').innerHTML = rows;
+
+  drawChart(c.goal, sm);
+}
+
+function drawChart(goal, sm){
+  const W=340,H=190,L=40,R=16,T=24,B=28;
+  const t = HISTORY.map(h=>new Date(h.date).getTime());
+  const totals = HISTORY.map(totalOf);
+  let end = sm.ready ? sm.ready.k : (sm.sum ? sm.sum.k : Math.min(sm.months.length,36));
+  end = Math.max(0, Math.min(end, sm.months.length));
+  const path = sm.months.slice(0,end).map(r=>({ms:new Date(r.y,r.m+1,0).getTime(), v:r.tot, r}));
+  const t0 = t[0], t1 = Math.max(t[t.length-1], path.length?path[path.length-1].ms:0);
+  const span = (t1-t0)||1;
+  const x = ms => L + (ms-t0)/span*(W-L-R);
+  const ymax = Math.max(goal, ...totals, ...path.map(p=>p.v))*1.1;
+  const y = v => T + (1-v/ymax)*(H-T-B);
+  let s = `<line class="c-axis" x1="${L}" x2="${W-R}" y1="${y(0)}" y2="${y(0)}"/>`;
+  s += `<line class="c-goal" x1="${L}" x2="${W-R}" y1="${y(goal)}" y2="${y(goal)}"/>`;
+  s += `<text class="c-goal-lab" x="${L+2}" y="${y(goal)-5}">Цель ${fmtM(goal,1)} млн</text>`;
+  s += `<text class="c-lab" x="${L-6}" y="${y(0)+3.5}" text-anchor="end">0</text>`;
+  const pts = totals.map((v,i)=>[x(t[i]),y(v)]);
+  if(pts.length>1){
+    s += `<path class="c-area" d="M${pts[0][0]} ${y(0)}L${pts.map(p=>p.join(' ')).join('L')}L${pts[pts.length-1][0]} ${y(0)}Z"/>`;
+    s += `<path class="c-line" d="M${pts.map(p=>p.join(' ')).join('L')}"/>`;
+  }
+  if(path.length){
+    const lp = pts[pts.length-1];
+    s += `<path class="c-fc" d="M${lp[0]} ${lp[1]}L${path.map(p=>x(p.ms)+' '+y(p.v)).join('L')}"/>`;
+    const opP = sm.op && sm.op.k>0 ? path.find(p=>p.r.k===sm.op.k) : null;
+    if(opP){
+      s += `<circle cx="${x(opP.ms)}" cy="${y(opP.v)}" r="4.5" fill="var(--good)"/><text class="c-goal-lab" x="${x(opP.ms)}" y="${y(opP.v)-9}" text-anchor="middle">ОП ${OP_MIN}</text>`;
+    }
+    const e = path[path.length-1], ed = new Date(e.ms);
+    s += `<text class="c-lab" x="${W-R}" y="${H-8}" text-anchor="end">${MS[ed.getMonth()]} ${ed.getFullYear()}</text>`;
+  }
+  const d0 = new Date(t0);
+  s += `<text class="c-lab" x="${L}" y="${H-8}">${MS[d0.getMonth()]} ${d0.getFullYear()}</text>`;
+  pts.forEach((p,i)=>{
+    s += `<circle class="c-pt ${i===view?'cur':''}" cx="${p[0]}" cy="${p[1]}" r="${i===view?5.5:4}"/>`;
+    s += `<circle data-i="${i}" cx="${p[0]}" cy="${p[1]}" r="14" fill="transparent" style="cursor:pointer"/>`;
+  });
+  const cp = pts[view];
+  s += `<text class="c-val" x="${Math.min(Math.max(cp[0],L+16),W-R-14)}" y="${cp[1]-10}">${fmtM(totals[view],2)}</text>`;
+  $('chart').innerHTML = s;
+  $('chart').querySelectorAll('circle[data-i]').forEach(c=>{
+    c.addEventListener('click',()=>{ view = +c.dataset.i; render(); });
+  });
+}
+
+function render(){
+  renderPanels();
+  refreshTicks();
+  if(!built){
+    built = true;
+    requestAnimationFrame(()=>requestAnimationFrame(renderHouse));
+  } else renderHouse();
+}
+
+/* ===== События ===== */
+function bandAtEvent(e){
+  const r = $('house').getBoundingClientRect();
+  const y = (e.clientY-r.top)/r.height*380;
+  if(y>BOTTOM || y<TOP-6) return null;
+  const f = (BOTTOM-y)/(BOTTOM-TOP);
+  const c = compute();
+  const b = c.bands.find(x=>x.hi>x.lo && f>=x.lo && f<=x.hi);
+  return b ? b.acc.id : null;
+}
+$('house').addEventListener('pointermove',e=>{
+  if(e.pointerType!=='mouse') return;
+  const id = bandAtEvent(e);
+  if(id!==hover){ hover=id; updateMarker(); }
+});
+$('house').addEventListener('pointerleave',()=>{ if(hover){ hover=null; updateMarker(); } });
+$('house').addEventListener('click',e=>{
+  const id = bandAtEvent(e);
+  pinned = (id && id!==pinned) ? id : null;
+  updateMarker();
+});
+$('range').addEventListener('input',e=>{ view = +e.target.value; render(); });
+$('topup').addEventListener('change',()=>renderPanels());
+$('plan').addEventListener('input',e=>{
+  plan = Math.max(0, parseFloat(e.target.value)||0);
+  renderPanels();
+});
+$('price').addEventListener('input',e=>{
+  const v = parseFloat(String(e.target.value).replace(',','.'));
+  if(v>0){ price = v*1e6; render(); }
+});
+$('previewBtn').addEventListener('click',()=>{
+  preview = !preview;
+  $('previewBtn').setAttribute('aria-pressed',preview);
+  $('previewBtn').textContent = preview ? 'Вернуть реальный уровень' : 'Показать полный дом';
+  renderHouse();
+});
+
+buildHouse();
+render();
+</script>
+</body>
+</html>
